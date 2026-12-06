@@ -82,6 +82,7 @@
   @keyframes spark-float{0%,100%{translate:0 0;opacity:.4}50%{translate:2px -6px;opacity:.8}}
 }
 .match-decision{display:inline-block;margin-left:8px;font-size:10px;font-weight:700;color:var(--muted)}
+.withdrawn{display:block;width:fit-content;margin-top:3px;font-size:9px;font-weight:700;color:var(--muted);background:var(--paper);border-radius:5px;padding:3px 6px}
 .schedule-summary{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:24px;border-radius:22px;background:var(--ink);color:var(--paper);margin-bottom:28px}
 .schedule-summary>div{display:grid;gap:10px}.schedule-summary span{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--mint)}
 .schedule-summary strong{font:700 clamp(22px,3vw,32px) Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums}

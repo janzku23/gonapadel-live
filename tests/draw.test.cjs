@@ -87,6 +87,13 @@ test('walkovers and retirements highlight only the explicitly awarded winner',()
     assert.ok(!html.includes('class="side winner">Anna'));
   }
 });
+test('a double walkover has no winner and pending withdrawals are visible immediately',()=>{
+  const double=p.match({...d.matches[0],a:'Anna',b:'Laura',winner:null,decision:'doubleWalkover',automatic:true,score:'W.O. · molemmat pois'});
+  assert.ok(double.includes('Molemmat luovuttaneet'));assert.ok(!double.includes('side winner'));
+  const pending=p.match({id:'pending',a:'Anna <b>',b:'Ottelun 2 häviäjä',aWithdrawn:true,complete:false});
+  assert.ok(pending.includes('Luovuttanut'));assert.ok(pending.includes('Anna &lt;b&gt;'));assert.ok(!pending.includes('side winner'));
+  assert.ok(p.match({...d.matches[0],decision:'walkover',automatic:true}).includes('Automaattinen luovutus'));
+});
 test('three-entry consolation renders as round robin with three games and no knockout tree',()=>{
   const data={...d,groups:[{id:'three',name:'Alakaavio · kolmen osallistujan lohko',section:'lower',rows:[]}],
     matches:[{...d.matches[1],id:'ab',groupID:'three',round:1},{...d.matches[1],id:'ac',groupID:'three',round:2},{...d.matches[1],id:'bc',groupID:'three',round:3}]};
