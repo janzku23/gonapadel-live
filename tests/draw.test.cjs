@@ -41,7 +41,11 @@ test('bracket preserves independent point scores and deciding tie-break',()=>{
   assert.ok(html.includes('data-scroll="upper"'));assert.ok(html.includes('data-scroll="lower"'));
 });
 test('ongoing draws do not announce a champion',()=>{
-  const html=p.results({...d,isFinished:false});assert.ok(!html.includes('class="champion"'));assert.ok(html.includes('Voittajat selviävät kentällä'));
+  const html=p.results({...d,isFinished:false});assert.ok(!html.includes('class="champion"'));assert.ok(html.includes('Turnaus kesken'));
+});
+test('a partial legacy ranking remains readable without inventing a champion',()=>{
+  const html=p.results({...d,placements:[{id:'p',rank:4,name:'Anna <b>',section:'Lohko A'}]});
+  assert.ok(html.includes('Anna &lt;b&gt;'));assert.ok(!html.includes('class="champion"'));
 });
 test('groups render standings, escaped content and round robin matches',()=>{
   const data={...d,groups:[{id:'group',name:'Lohko <A>',rows:[{name:'"Anna"',played:2,wins:1,difference:-4,points:3}]}],matches:[{...d.matches[0],groupID:'group'}]};
@@ -70,22 +74,26 @@ test('three-entry consolation renders as round robin with three games and no kno
   const html=p.bracket(data);
   assert.ok(html.includes('3 osallistujaa · 2 ottelua / osallistuja'));assert.ok(!html.includes('Vieritä sivulle'));
   assert.ok(!html.includes('tree-columns'));assert.equal((html.match(/data-match=/g)||[]).length,3);
+  assert.ok(!p.render(data,'bracket').includes('data-tab="groups"'));
 });
 test('live viewer polls every 15 seconds and applies scores without reload, retaining navigation and scroll',async()=>{
   const timers=new Map(),events=new Map(),documentEvents=new Map();let sequence=0,requests=0;
   const scroll={dataset:{scroll:'upper'},scrollLeft:0};
   const detail={dataset:{detail:'group-a'},open:false};
-  const nodes=new Map();
+  const nodes=new Map();let worldY=900,cardY=1100,focused;
+  const card={dataset:{match:'m1'},getBoundingClientRect:()=>({top:cardY-worldY})};
   function element(id){
     if(!nodes.has(id)) nodes.set(id,{textContent:'',className:'',html:'',dataset:{},setAttribute(){},addEventListener(name,fn){this[name]=fn;},
-      querySelectorAll(selector){return selector==='details[open]'?(detail.open?[detail]:[]):selector==='details'?[detail]:selector==='[data-scroll]'?[scroll]:[];},
-      set innerHTML(value){this.html=value;scroll.scrollLeft=0;detail.open=false;},get innerHTML(){return this.html;}});
+      querySelector(selector){return selector==='[data-tab="games"]'?{focus:options=>{focused=options;}}:null;},
+      querySelectorAll(selector){return selector==='details[open]'?(detail.open?[detail]:[]):selector==='details'?[detail]:selector==='[data-scroll]'?[scroll]:selector==='[data-match]'&&this.html?[card]:[];},
+      set innerHTML(value){if(value.includes('18–2'))cardY+=50;this.html=value;scroll.scrollLeft=0;detail.open=false;},get innerHTML(){return this.html;}});
     return nodes.get(id);
   }
   const data={...d,isFinished:false,updatedAt:'2026-12-06T10:00:00.001Z'};
   const root=element('content'),connection=element('connection');
   const context=vm.createContext({console,URLSearchParams,AbortController,Date,
-    location:{search:'?id=00000000-0000-4000-8000-000000000001'},
+    location:{search:'?id=00000000-0000-4000-8000-000000000001'},innerHeight:800,
+    get scrollY(){return worldY;},scrollBy:(x,y)=>{worldY+=y;},scrollTo:(x,y)=>{worldY=y;},
     addEventListener:(name,fn)=>events.set(name,fn),
     setTimeout:(fn,delay)=>{const id=++sequence;timers.set(id,{fn,delay});return id;},clearTimeout:id=>timers.delete(id),
     requestAnimationFrame:fn=>fn(),ResizeObserver:class{observe(){}disconnect(){}},
@@ -95,16 +103,28 @@ test('live viewer polls every 15 seconds and applies scores without reload, reta
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../draw.js'),'utf8'),context);
   const flush=()=>new Promise(resolve=>setImmediate(resolve));await flush();
-  assert.equal(requests,1);assert.ok(connection.textContent.includes('Automaattinen päivitys 15 s'));
+  assert.equal(requests,1);assert.ok(connection.textContent.includes('Päivitetty'));
   const click={target:{closest:()=>({dataset:{tab:'games'}})}};root.click(click);
   assert.ok(root.innerHTML.includes('data-tab="games" aria-selected="true"'));
   scroll.scrollLeft=147;detail.open=true;
+  context.document.activeElement={dataset:{tab:'games'}};
+  const cardTop=card.getBoundingClientRect().top;
   data.matches=[{...data.matches[0],score:'18–2'}];
   // Even a server snapshot with the same timestamp must update changed scores.
   const timer=[...timers.values()].find(t=>t.delay===15000);assert.ok(timer);timer.fn();await flush();
   assert.equal(requests,2);assert.ok(root.innerHTML.includes('18–2'));
   assert.ok(root.innerHTML.includes('data-tab="games" aria-selected="true"'));
   assert.equal(scroll.scrollLeft,147);assert.equal(detail.open,true);
+  assert.equal(card.getBoundingClientRect().top,cardTop);
+  assert.equal(focused?.preventScroll,true);
   events.get('online')();await flush();assert.equal(requests,3);
   documentEvents.get('visibilitychange')();await flush();assert.equal(requests,4);
+  const lastGoodHTML=root.innerHTML;
+  const goodMatches=data.matches;
+  data.matches=[null];events.get('online')();await flush();
+  assert.equal(root.innerHTML,lastGoodHTML);
+  assert.ok(connection.textContent.includes('Viimeisimmät tulokset näkyvät edelleen'));
+  assert.ok(!connection.textContent.includes('TypeError'));
+  data.matches=goodMatches;events.get('online')();await flush();
+  assert.equal(connection.className,'');assert.equal(root.innerHTML,lastGoodHTML);
 });
