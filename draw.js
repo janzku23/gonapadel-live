@@ -33,15 +33,28 @@
     try {return new Intl.DateTimeFormat('fi-FI',{timeZone:schedule?.timeZone||'Europe/Helsinki',...(includeDate?{day:'numeric',month:'numeric'}:{}),hour:'2-digit',minute:'2-digit'}).format(date);}
     catch{return '';}
   }
-  function match(m,schedule) {
+  function match(m,schedule,showsWave=true) {
     const court=m.courtName||(m.court?`Kenttä ${m.court}`:'');
     const time=scheduleTime(m.scheduledAt,schedule);
     const decision=m.decision==='doubleWalkover'?'Molemmat luovuttaneet':m.decision==='retired'?'Keskeytys':m.decision==='walkover'?(m.automatic?'Automaattinen luovutus':'Luovutus'):'';
     const side=(name,out)=>`<div class="side${m.winner === name ? ' winner' : ''}">${esc(name)}${out?'<span class="withdrawn">Luovuttanut</span>':''}</div>`;
-    return `<article class="match" data-match="${esc(m.id)}"><div class="match-meta"><span>#${esc(m.number)} · ${esc(m.roundTitle)}</span><span>${m.score ? '✓' : ''}</span></div>${court?`<div class="match-court">${esc(court)}${time?` · ${esc(time)}`:m.slot?` · vuoro ${esc(m.slot)}`:''}</div>`:''}${side(m.a,m.aWithdrawn)}${side(m.b,m.bWithdrawn)}${m.score ? `<div class="score">${esc(m.score)}</div>${decision?`<span class="match-decision">${decision}</span>`:''}` : m.complete ? '<p class="bye">Vapaavuoro</p>' : ''}</article>`;
+    return `<article class="match" data-match="${esc(m.id)}"><div class="match-meta"><span>#${esc(m.number)} · ${esc(m.roundTitle)}</span><span>${m.score ? '✓' : ''}</span></div>${court?`<div class="match-court"><span class="court-badge">${esc(court)}</span>${showsWave&&m.slot?`<span class="wave-badge">Vuoro ${esc(m.slot)}</span>`:''}${showsWave&&time?`<span class="match-time">${esc(time)}</span>`:''}</div>`:''}${side(m.a,m.aWithdrawn)}${side(m.b,m.bWithdrawn)}${m.score ? `<div class="score">${esc(m.score)}</div>${decision?`<span class="match-decision">${decision}</span>`:''}` : m.complete ? '<p class="bye">Vapaavuoro</p>' : ''}</article>`;
+  }
+  function matchWaves(matches) {
+    const groups=new Map();
+    for(const m of matches){const slot=Number.isInteger(m.slot)&&m.slot>0?m.slot:null;if(!groups.has(slot))groups.set(slot,[]);groups.get(slot).push(m);}
+    return [...groups].sort(([a],[b])=>(a??Infinity)-(b??Infinity)).map(([slot,games])=>({slot,
+      title:slot?`Vuoro ${slot}`:games.every(m=>m.complete&&!m.score)?'Vapaavuorot':'Muut ottelut',
+      matches:[...games].sort((a,b)=>(a.court??Infinity)-(b.court??Infinity)||(a.number||0)-(b.number||0))}));
+  }
+  function waveHeader(title,time,count) {
+    return `<header class="wave-header"><div><h2>${esc(title)}</h2>${time?`<p>${esc(time)}</p>`:''}</div><span>${count===1?'1 ottelu':`${count} ottelua`}</span></header>`;
+  }
+  function waveList(d,matches=d.matches) {
+    return `<div class="match-waves">${matchWaves(matches).map(w=>`<section class="wave-group" data-wave="${w.slot??0}" aria-label="${esc(w.title)}">${waveHeader(w.title,scheduleTime(w.matches[0]?.scheduledAt,d.schedule),w.matches.length)}<div class="all-matches">${w.matches.map(m=>match(m,d.schedule,false)).join('')}</div></section>`).join('')}</div>`;
   }
   function group(g, d) {
-    return `<section class="panel"><h2>${esc(g.name)}</h2><table aria-label="${esc(g.name)} sijoitukset"><thead><tr><th>#</th><th>OSALLISTUJA</th><th>O</th><th>V</th><th>±</th><th>P</th></tr></thead><tbody>${g.rows.map((r,i) => `<tr><td class="rank"><span>${i+1}</span></td><td class="name">${esc(r.name)}</td><td>${esc(r.played)}</td><td>${esc(r.wins)}</td><td>${r.difference > 0 ? '+' : ''}${esc(r.difference)}</td><td class="total">${esc(r.points)}</td></tr>`).join('')}</tbody></table><details data-detail="${esc(g.id)}"><summary>Ottelut &amp; tulokset</summary><div class="group-matches">${d.matches.filter(m => m.groupID === g.id).map(m=>match(m,d.schedule)).join('')}</div></details></section>`;
+    return `<section class="panel"><h2>${esc(g.name)}</h2><table aria-label="${esc(g.name)} sijoitukset"><thead><tr><th>#</th><th>OSALLISTUJA</th><th>O</th><th>V</th><th>±</th><th>P</th></tr></thead><tbody>${g.rows.map((r,i) => `<tr><td class="rank"><span>${i+1}</span></td><td class="name">${esc(r.name)}</td><td>${esc(r.played)}</td><td>${esc(r.wins)}</td><td>${r.difference > 0 ? '+' : ''}${esc(r.difference)}</td><td class="total">${esc(r.points)}</td></tr>`).join('')}</tbody></table><details data-detail="${esc(g.id)}"><summary>Ottelut &amp; tulokset</summary><div class="group-matches">${waveList(d,d.matches.filter(m => m.groupID === g.id))}</div></details></section>`;
   }
   function bracketConnections(games) {
     return games.filter(m=>m.round>1).map(target=>({
@@ -97,20 +110,20 @@
     const s=d.schedule;
     const games=d.matches.filter(m=>m.scheduledAt&&scheduleTime(m.scheduledAt,s)).sort((a,b)=>Date.parse(a.scheduledAt)-Date.parse(b.scheduledAt)||(a.court||0)-(b.court||0));
     const waves=[...new Set(games.map(m=>m.scheduledAt))];
-    return `<section class="schedule-summary"><div><span>ALKAA</span><strong>${esc(scheduleTime(s.startAt,s))}</strong></div><div><span>ARVIOITU PÄÄTTYMINEN</span><strong>${esc(scheduleTime(s.endAt,s))}</strong></div><p>Ottelu ${esc(s.matchMinutes)} min · vaihto ${esc(s.changeoverMinutes)} min · lepo vähintään ${esc(s.restMinutes)} min<br>${esc(s.timeZone)}</p></section><div class="schedule-timeline">${waves.map(at=>`<section class="schedule-wave"><h2>${esc(scheduleTime(at,s))}</h2><div class="all-matches">${games.filter(m=>m.scheduledAt===at).map(m=>match(m,s)).join('')}</div></section>`).join('')}</div>`;
+    return `<section class="schedule-summary"><div><span>ALKAA</span><strong>${esc(scheduleTime(s.startAt,s))}</strong></div><div><span>ARVIOITU PÄÄTTYMINEN</span><strong>${esc(scheduleTime(s.endAt,s))}</strong></div><p>Ottelu ${esc(s.matchMinutes)} min · vaihto ${esc(s.changeoverMinutes)} min · lepo vähintään ${esc(s.restMinutes)} min<br>${esc(s.timeZone)}</p></section><div class="match-waves">${waves.map(at=>{const rows=games.filter(m=>m.scheduledAt===at);const slot=rows.find(m=>m.slot)?.slot;return `<section class="wave-group">${waveHeader(slot?`Vuoro ${slot}`:'Pelivuoro',scheduleTime(at,s),rows.length)}<div class="all-matches">${rows.map(m=>match(m,s,false)).join('')}</div></section>`;}).join('')}</div>`;
   }
   function render(d, tab) {
     let html;
     const initialGroups=d.groups.filter(g=>!g.section);
     if(tab==='groups') html=`<div class="group-grid">${initialGroups.map(g=>group(g,d)).join('')}</div>`;
     else if(tab==='bracket') html=bracket(d);
-    else if(tab==='games') html=`<div class="all-matches">${d.matches.map(m=>match(m,d.schedule)).join('')}</div>`;
+    else if(tab==='games') html=waveList(d);
     else if(tab==='schedule') html=scheduleView(d);
     else html=results(d);
     const tabs=[['games','Ottelut'],...(d.schedule?[['schedule','Aikataulu']]:[]),...(initialGroups.length?[['groups','Lohkot']]:[]),...(d.matches.some(m=>m.section==='upper')?[['bracket','Kaaviot']]:[]),['results','Tulokset']];
     return `<div class="toolbar"><nav class="tabs" role="tablist" aria-label="Turnauksen näkymä">${tabs.map(([key,label])=>`<button role="tab" type="button" data-tab="${key}" aria-selected="${tab===key}" aria-controls="view">${label}</button>`).join('')}</nav><div class="actions">${tab==='bracket'?'<button type="button" data-action="compact">Tiiviimpi kaavio</button>':''}<button type="button" data-action="screenshot">Jakokuvanäkymä</button><button type="button" data-action="print">Tulosta / PDF</button></div></div><div id="view" role="tabpanel">${html}</div>`;
   }
-  const api = {esc,match,group,bracket,results,resultSets,render,schedule:scheduleView,scheduleTime,bracketConnections,connectionPath};
+  const api = {esc,match,group,bracket,results,resultSets,render,schedule:scheduleView,scheduleTime,matchWaves,waveList,bracketConnections,connectionPath};
   if(typeof module!=='undefined'&&module.exports) module.exports=api;
   global.DrawPresentation=api;
   if(typeof document==='undefined') return;

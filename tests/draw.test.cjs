@@ -65,8 +65,19 @@ test('every bracket branch connects the two actual source matches to its parent'
 });
 test('court names and schedule slots are shown safely on every match',()=>{
   const html=p.match({...d.matches[0],court:4,courtName:'Joe <Central>',slot:3});
-  assert.ok(html.includes('Joe &lt;Central&gt; · vuoro 3'));assert.ok(!html.includes('Joe <Central>'));
+  assert.ok(html.includes('Joe &lt;Central&gt;'));assert.ok(html.includes('Vuoro 3'));assert.ok(!html.includes('Joe <Central>'));
   assert.ok(p.match({...d.matches[0],court:2,slot:1}).includes('Kenttä 2'));
+});
+test('match waves are chronological, sorted by court and never assign a wave to a bye',()=>{
+  const games=[{...d.matches[0],id:'late',slot:3,court:1},{...d.matches[1],id:'second',slot:1,court:2},
+    {...d.matches[0],id:'first',slot:1,court:1},{id:'bye',complete:true,a:'Anna',b:'Vapaavuoro'}];
+  const waves=p.matchWaves(games);
+  assert.deepEqual(waves.map(w=>w.slot),[1,3,null]);assert.deepEqual(waves[0].matches.map(m=>m.id),['first','second']);
+  assert.equal(waves[2].title,'Vapaavuorot');assert.deepEqual(p.matchWaves([]),[]);
+  const html=p.render({...d,matches:games},'games');
+  assert.ok(html.includes('<h2>Vuoro 1</h2>'));assert.ok(html.includes('<h2>Vuoro 3</h2>'));
+  assert.equal((html.match(/data-match=/g)||[]).length,4);assert.ok(!html.includes('Vuoro 0'));
+  assert.ok(html.indexOf('data-match="first"')<html.indexOf('data-match="second"'));
 });
 test('schedule is chronological, uses event timezone and excludes byes',()=>{
   const schedule={startAt:'2026-12-20T08:00:00Z',endAt:'2026-12-20T11:00:00Z',timeZone:'Europe/Helsinki',matchMinutes:20,changeoverMinutes:5,restMinutes:15};
