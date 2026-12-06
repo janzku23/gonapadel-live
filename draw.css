@@ -81,4 +81,11 @@
   @keyframes emblem-float{0%,100%{translate:0 0}50%{translate:0 -6px}}
   @keyframes spark-float{0%,100%{translate:0 0;opacity:.4}50%{translate:2px -6px;opacity:.8}}
 }
-@media print{.result-section,.champion,.podium-card{-webkit-print-color-adjust:exact;print-color-adjust:exact}.result-section{box-shadow:none;break-inside:avoid}.champion,.spark,.winner-emblem,.podium-card{animation:none!important}.showing-results .hero{margin-bottom:20px}}
+.match-decision{display:inline-block;margin-left:8px;font-size:10px;font-weight:700;color:var(--muted)}
+.schedule-summary{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:24px;border-radius:22px;background:var(--ink);color:var(--paper);margin-bottom:28px}
+.schedule-summary>div{display:grid;gap:10px}.schedule-summary span{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--mint)}
+.schedule-summary strong{font:700 clamp(22px,3vw,32px) Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.schedule-summary p{grid-column:1/-1;font-size:12px;line-height:1.7;margin:0;color:var(--mint)}
+.schedule-wave{margin:0 0 24px;padding-top:12px;border-top:1px solid #182b2e20}.schedule-wave h2{font:700 19px Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.schedule-summary{grid-template-columns:1fr;padding:20px;gap:18px}}
+@media print{.schedule-wave{break-inside:avoid}.result-section,.champion,.podium-card{-webkit-print-color-adjust:exact;print-color-adjust:exact}.result-section{box-shadow:none;break-inside:avoid}.champion,.spark,.winner-emblem,.podium-card{animation:none!important}.showing-results .hero{margin-bottom:20px}}

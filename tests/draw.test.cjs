@@ -68,6 +68,25 @@ test('court names and schedule slots are shown safely on every match',()=>{
   assert.ok(html.includes('Joe &lt;Central&gt; · vuoro 3'));assert.ok(!html.includes('Joe <Central>'));
   assert.ok(p.match({...d.matches[0],court:2,slot:1}).includes('Kenttä 2'));
 });
+test('schedule is chronological, uses event timezone and excludes byes',()=>{
+  const schedule={startAt:'2026-12-20T08:00:00Z',endAt:'2026-12-20T11:00:00Z',timeZone:'Europe/Helsinki',matchMinutes:20,changeoverMinutes:5,restMinutes:15};
+  const data={...d,schedule,matches:[{...d.matches[0],id:'late',court:1,scheduledAt:'2026-12-20T09:00:00Z'},
+    {...d.matches[1],id:'early',court:2,scheduledAt:schedule.startAt},{id:'bye',complete:true,a:'Anna',b:'Vapaavuoro'}]};
+  const html=p.render(data,'schedule');
+  assert.ok(html.includes('ARVIOITU PÄÄTTYMINEN'));assert.ok(html.includes('lepo vähintään 15 min'));
+  assert.ok(html.includes('Europe/Helsinki'));assert.ok(html.indexOf('data-match="early"')<html.indexOf('data-match="late"'));
+  assert.ok(!html.includes('data-match="bye"'));assert.ok(html.includes('data-tab="schedule"'));
+  assert.match(p.scheduleTime(schedule.startAt,schedule,false),/10[.:]00/);
+  assert.ok(!p.render(d,'games').includes('data-tab="schedule"'));
+  assert.equal(p.scheduleTime('invalid',schedule),'');assert.equal(p.scheduleTime(schedule.startAt,{timeZone:'invalid'}),'');
+});
+test('walkovers and retirements highlight only the explicitly awarded winner',()=>{
+  for(const [decision,score,label] of [['walkover','W.O.','Luovutus'],['retired','9–2 · RET','Keskeytys']]){
+    const html=p.match({...d.matches[0],a:'Anna',b:'Laura',winner:'Laura',decision,score});
+    assert.ok(html.includes(label));assert.ok(html.includes(score));assert.ok(html.includes('class="side winner">Laura'));
+    assert.ok(!html.includes('class="side winner">Anna'));
+  }
+});
 test('three-entry consolation renders as round robin with three games and no knockout tree',()=>{
   const data={...d,groups:[{id:'three',name:'Alakaavio · kolmen osallistujan lohko',section:'lower',rows:[]}],
     matches:[{...d.matches[1],id:'ab',groupID:'three',round:1},{...d.matches[1],id:'ac',groupID:'three',round:2},{...d.matches[1],id:'bc',groupID:'three',round:3}]};
