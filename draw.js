@@ -3,6 +3,29 @@
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const sections = {upper:'Yläkaavio',lower:'Alakaavio',bronze:'Pronssiottelu',lowerBronze:'Alakaavion pronssi',group:'Alkulohko'};
   const trophy = '<svg class="trophy" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10v3h4v4a5 5 0 0 1-5 5h-.2a5 5 0 0 1-2.8 2.9V20h4v2H7v-2h4v-3.1A5 5 0 0 1 8.2 14H8a5 5 0 0 1-5-5V5h4V2zm0 5H5v2a3 3 0 0 0 2.1 2.9A8 8 0 0 1 7 11V7zm10 0v4c0 .3 0 .6-.1.9A3 3 0 0 0 19 9V7h-2z"/></svg>';
+  // Isometric 20 × 10 m padel court: service lines 3 m from each back wall,
+  // a centre service line, a raised net and the surrounding glass/mesh cage.
+  const courtArt = `<svg class="padel-court" viewBox="0 0 370 280" fill="none" aria-hidden="true">
+    <path d="m34 124 103-59 198 114-103 59z" fill="#78b6a1" fill-opacity=".32"/>
+    <path d="M34 124V86l103-59 198 114v38L137 65Z" fill="#cce8df" fill-opacity=".09"/>
+    <g stroke="#b9daca" stroke-width="1.3" stroke-linejoin="round">
+      <path d="M34 124V86l103-59 198 114v38M137 27v38M34 86l198 114 103-59M232 200v38"/>
+      <path d="M34 124 137 65l198 114-103 59L34 124Z" stroke="#e9f4e3" stroke-width="1.8"/>
+      <path d="m63.7 141.1 103-59m35.6 138.8 103-59m-190.1-50.3 138.6 79.8" stroke="#edf4df" stroke-width="1.7"/>
+    </g>
+    <g stroke="#cce8df" stroke-width=".8" opacity=".55">
+      <path d="M59.75 109.25v-38M85.5 94.5v-38M111.25 79.75v-38M257.75 223.25v-38M283.5 208.5v-38M309.25 193.75v-38"/>
+      <path d="M73.6 146.8v-38M113.2 169.6v-38M152.8 192.4v-38M192.4 215.2v-38M176.6 87.8v-38M216.2 110.6v-38M255.8 133.4v-38M295.4 156.2v-38"/>
+      <path d="m113.2 141.6 79.2 45.6m-79.2-9.6 79.2 45.6m23.8-122.6 79.2 45.6m-79.2-9.6 79.2 45.6" stroke-dasharray="2 3"/>
+    </g>
+    <path d="M34 86 232 200l103-59v38l-103 59L34 124Z" fill="#cce8df" fill-opacity=".035"/>
+    <g stroke="#d5e4d7" stroke-linecap="round">
+      <path d="M133 182v-20m103-39v-20" stroke-width="2.8"/>
+      <path d="m133 167 103-59v14l-103 59Z" fill="#142c2b" fill-opacity=".5" stroke-width="1"/>
+      <path d="m133 167 103-59" stroke="#fff0c8" stroke-width="2.4"/>
+      <path d="m133 172 103-59m-103 64 103-59m-92.7 57.1v-14m10.3 8.1v-14m10.3 8.1v-14m10.3 8.1v-14m10.3 8.1v-14m10.3 8.1v-14m10.3 8.1v-14m10.3 8.1v-14m10.3 8.1v-14" stroke-width=".55" opacity=".7"/>
+    </g>
+  </svg>`;
   function match(m) {
     const court=m.courtName||(m.court?`Kenttä ${m.court}`:'');
     return `<article class="match" data-match="${esc(m.id)}"><div class="match-meta"><span>#${esc(m.number)} · ${esc(m.roundTitle)}</span><span>${m.score ? '✓' : ''}</span></div>${court?`<div class="match-court">${esc(court)}${m.slot?` · vuoro ${esc(m.slot)}`:''}</div>`:''}<div class="side${m.winner === m.a ? ' winner' : ''}">${esc(m.a)}</div><div class="side${m.winner === m.b ? ' winner' : ''}">${esc(m.b)}</div>${m.score ? `<div class="score">${esc(m.score)}</div>` : m.complete ? '<p class="bye">Vapaavuoro</p>' : ''}</article>`;
@@ -24,9 +47,9 @@
       ` M ${bridge} ${Math.min(...ys)} V ${Math.max(...ys)} M ${bridge} ${target.y} H ${target.x}`;
   }
   function bracket(d) {
-    return `<p class="hint">Vieritä sivulle nähdäksesi jatkokierrokset. Jatkopaikat täyttyvät tulosten perusteella.</p>${['upper','lower'].map(section => {
+    return `${['upper','lower'].map(section => {
       const pool=d.groups.find(g=>g.section===section);
-      if(pool)return `<section><h2 class="section-title"><span class="section-tag ${section}">${sections[section]}</span></h2><p class="hint">Kolmen osallistujan minilohko: A–B, A–C ja B–C. Jokaiselle kaksi ottelua. Sijoitukset 1–3 ratkaistaan ilman erillistä finaalia tai vapaavuoroa. Voitto 3 p, tasapeli 1 p; tasapisteissä eräero, piste-ero, tehdyt pisteet ja alkuperäinen arvontajärjestys.</p>${group(pool,d)}</section>`;
+      if(pool)return `<section><h2 class="section-title"><span class="section-tag ${section}">${sections[section]}</span><span class="pool-format">3 osallistujaa · 2 ottelua / osallistuja</span></h2>${group(pool,d)}</section>`;
       const games = d.matches.filter(m => m.section === section && !d.groups.some(g=>g.id===m.groupID));
       if (!games.length) return '';
       const rounds = [...new Set(games.map(m => m.round))].sort((a,b) => a-b);
@@ -36,27 +59,42 @@
       return `<section><h2 class="section-title"><span class="section-tag ${section}">${sections[section]}</span></h2><div class="tree" data-scroll="${section}" tabindex="0" role="region" aria-label="${sections[section]}, vieritettävä kaavio"><div class="tree-columns" style="--tree-height:${height}px"><svg class="tree-connectors" aria-hidden="true" focusable="false">${connectors}</svg>${rounds.map(round => {const rows=games.filter(m=>m.round===round);return `<div class="tree-col"><h3 class="round-name">${esc(rows[0].roundTitle)}</h3><div class="tree-slots">${rows.map(match).join('')}</div></div>`;}).join('')}</div></div>${bronze ? `<div class="bronze">${match(bronze)}</div>` : ''}</section>`;
     }).join('')}`;
   }
+  function resultSets(d) {
+    const upper=d.placements.filter(p=>p.section==='Yläkaavio');
+    const lower=d.placements.filter(p=>p.section==='Alakaavio');
+    if(upper.length) {
+      // Old published documents numbered both sections from one. Display the
+      // overall places without requiring their organiser to publish them again.
+      const offset=lower.some(p=>p.rank===1)?upper.length:0;
+      return [{title:'Lopputulokset',rows:[...upper,...lower.map(p=>({...p,rank:p.rank+offset}))].sort((a,b)=>a.rank-b.rank)}];
+    }
+    return [...new Set(d.placements.map(p=>p.section))].map(section=>({title:section,rows:d.placements.filter(p=>p.section===section)}));
+  }
   function results(d) {
     if (!d.isFinished || !d.placements.length) return '<div class="empty"><h2>Voittajat selviävät kentällä.</h2><p>Lopullinen sijoitusjärjestys ilmestyy tähän,<br>kun kaikki ottelut on pelattu.</p></div>';
-    const groups = [...new Set(d.placements.map(p => p.section))];
-    return `<div class="results-grid">${groups.map(section => {
-      const rows = d.placements.filter(p => p.section === section); const first = rows[0];
-      return `<section class="result-section"><h2>${esc(section)}</h2><div class="champion">${trophy}<p class="winner-caption">VOITTAJA</p><h3>${esc(first.name)}</h3><div class="big-rank">01</div></div>${rows.slice(1).map(p=>`<div class="placement${p.rank<=3?' podium':''}"><span class="place">${String(p.rank).padStart(2,'0')}</span><span class="name">${esc(p.name)}</span>${p.rank<=3?'<span class="medal" aria-hidden="true">◆</span>':''}</div>`).join('')}</section>`;
-    }).join('')}</div><p class="hint">${d.groups.length && !d.matches.some(m=>m.section==='upper') ? 'Jokaisella lohkolla on oma sijoitusjärjestyksensä.' : 'Ylä- ja alakaaviolla on omat sijoituksensa. Samalla kierroksella pudonneet jakavat sijoituksen.'}</p>`;
+    const sets=resultSets(d);
+    return `<div class="results-grid${sets.length>1?' group-results':''}">${sets.map(({title,rows}) => {
+      const first=rows.find(p=>p.rank===1);
+      const podium=rows.filter(p=>p.rank===2||p.rank===3);
+      const rest=rows.filter(p=>p.rank>3);
+      const names=String(first.name).split(' / ').map(n=>`<span>${esc(n)}</span>`).join('<span class="winner-plus" aria-hidden="true">&amp;</span>');
+      return `<section class="result-section"><div class="result-heading"><h2>${esc(title)}</h2><span>${rows.length} ${d.entryMode==='1 vastaan 1'?'pelaajaa':'paria'}</span></div><div class="champion"><div class="winner-decoration" aria-hidden="true"><div class="winner-orbit"></div><div class="winner-court">${courtArt}</div>${Array.from({length:8},(_,i)=>`<i class="spark spark-${i}"></i>`).join('')}</div><div class="winner-copy"><div class="winner-badge"><span class="winner-seal">${trophy}</span><span class="winner-caption">VOITTAJA<span>01</span></span></div><h3>${names}</h3><div class="winner-signature">SEINÄ-JOE <span>×</span> BUENO</div></div><div class="winner-emblem" aria-hidden="true">${trophy}<span>GONA PADEL</span></div></div>${podium.length?`<div class="podium-grid">${podium.map(p=>`<article class="podium-card ${p.rank===2?'silver':'podium-bronze'}"><div class="podium-top"><span class="podium-rank">${String(p.rank).padStart(2,'0')}</span><span class="podium-label">${p.rank===2?'HOPEA':'PRONSSI'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 2 5 7 5-7h4l-6 10H9L3 2h4zm5 9a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 3-1 2-2 .3 1.5 1.5-.4 2.2 1.9-1 1.9 1-.4-2.2 1.5-1.5-2-.3-1-2z"/></svg></span></div><h3>${esc(p.name)}</h3></article>`).join('')}</div>`:''}${rest.length?`<div class="remaining-placements">${rest.map(p=>`<div class="placement" data-rank="${p.rank}"><span class="place">${String(p.rank).padStart(2,'0')}</span><span class="name">${esc(p.name)}</span></div>`).join('')}</div>`:''}</section>`;
+    }).join('')}</div>`;
   }
   function render(d, tab) {
     let html;
-    if(tab==='groups') html=`<div class="group-grid">${d.groups.map(g=>group(g,d)).join('')}</div><p class="hint">Voitto 3 p · tasapeli 1 p · tappio 0 p. Tasatilanteessa ratkaisevat eräero, piste-ero, tehdyt pisteet ja lopuksi alkuperäinen arvontajärjestys. O = ottelut, V = voitot, ± = piste-ero, P = sarjapisteet.</p>`;
+    if(tab==='groups') html=`<div class="group-grid">${d.groups.map(g=>group(g,d)).join('')}</div>`;
     else if(tab==='bracket') html=bracket(d);
     else if(tab==='games') html=`<div class="all-matches">${d.matches.map(match).join('')}</div>`;
     else html=results(d);
     const tabs=[['games','Ottelut'],...(d.groups.length?[['groups','Lohkot']]:[]),...(d.matches.some(m=>m.section==='upper')?[['bracket','Kaaviot']]:[]),['results','Tulokset']];
     return `<div class="toolbar"><nav class="tabs" role="tablist" aria-label="Turnauksen näkymä">${tabs.map(([key,label])=>`<button role="tab" type="button" data-tab="${key}" aria-selected="${tab===key}" aria-controls="view">${label}</button>`).join('')}</nav><div class="actions">${tab==='bracket'?'<button type="button" data-action="compact">Tiiviimpi kaavio</button>':''}<button type="button" data-action="screenshot">Jakokuvanäkymä</button><button type="button" data-action="print">Tulosta / PDF</button></div></div><div id="view" role="tabpanel">${html}</div>`;
   }
-  const api = {esc,match,group,bracket,results,render,bracketConnections,connectionPath};
+  const api = {esc,match,group,bracket,results,resultSets,render,bracketConnections,connectionPath};
   if(typeof module!=='undefined'&&module.exports) module.exports=api;
   global.DrawPresentation=api;
   if(typeof document==='undefined') return;
+  document.getElementById('hero-court').innerHTML=courtArt;
   const id=new URLSearchParams(location.search).get('id');
   const root=document.getElementById('content'), connection=document.getElementById('connection');
   let data,tab,loading=false,revision,failures=0,timer;
@@ -81,6 +119,7 @@
     const open=new Set([...root.querySelectorAll('details[open]')].map(e=>e.dataset.detail));
     const scroll=new Map([...root.querySelectorAll('[data-scroll]')].map(e=>[e.dataset.scroll,e.scrollLeft]));
     root.innerHTML=render(data,tab);root.setAttribute('aria-busy','false');
+    document.body.classList.toggle('showing-results',tab==='results'&&data.isFinished);
     root.querySelectorAll('details').forEach(e=>{e.open=open.has(e.dataset.detail);});
     root.querySelectorAll('[data-scroll]').forEach(e=>{e.scrollLeft=scroll.get(e.dataset.scroll)||0;});
     layoutObserver.disconnect();
@@ -91,7 +130,7 @@
     const button=event.target.closest('button');if(!button||!data) return;
     if(button.dataset.tab){tab=button.dataset.tab;update();return;}
     if(button.dataset.action==='compact') {document.body.classList.toggle('compact');requestAnimationFrame(drawConnections);}
-    if(button.dataset.action==='screenshot') {document.body.classList.add('presentation');connection.textContent='Palaa normaalinäkymään Esc-näppäimellä tai napauttamalla otsikkoa.';}
+    if(button.dataset.action==='screenshot') document.body.classList.add('presentation');
     if(button.dataset.action==='print') global.print();
   });
   document.querySelector('.hero').addEventListener('click',()=>document.body.classList.remove('presentation'));
