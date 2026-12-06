@@ -63,7 +63,7 @@
 .showing-results .status-pill{display:none}
 .presentation.showing-results .page{max-width:1060px;padding-top:20px}
 .presentation.showing-results .hero{margin-bottom:20px}
-.presentation .champion,.presentation .spark,.presentation .winner-emblem{animation:none!important}
+.presentation .champion,.presentation .podium-card,.presentation .spark,.presentation .winner-emblem{animation:none!important}
 .presentation.showing-results footer{margin-top:22px}
 @media(min-width:1000px){.remaining-placements{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){
