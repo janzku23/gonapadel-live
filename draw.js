@@ -1,5 +1,6 @@
 (function (global) {
   'use strict';
+  class ViewerError extends Error {}
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const sections = {upper:'Yläkaavio',lower:'Alakaavio',bronze:'Pronssiottelu',lowerBronze:'Alakaavion pronssi',group:'Alkulohko'};
   const trophy = '<svg class="trophy" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10v3h4v4a5 5 0 0 1-5 5h-.2a5 5 0 0 1-2.8 2.9V20h4v2H7v-2h4v-3.1A5 5 0 0 1 8.2 14H8a5 5 0 0 1-5-5V5h4V2zm0 5H5v2a3 3 0 0 0 2.1 2.9A8 8 0 0 1 7 11V7zm10 0v4c0 .3 0 .6-.1.9A3 3 0 0 0 19 9V7h-2z"/></svg>';
@@ -71,23 +72,25 @@
     return [...new Set(d.placements.map(p=>p.section))].map(section=>({title:section,rows:d.placements.filter(p=>p.section===section)}));
   }
   function results(d) {
-    if (!d.isFinished || !d.placements.length) return '<div class="empty"><h2>Voittajat selviävät kentällä.</h2><p>Lopullinen sijoitusjärjestys ilmestyy tähän,<br>kun kaikki ottelut on pelattu.</p></div>';
+    if (!d.isFinished || !d.placements.length) return '<div class="empty"><h2>Turnaus kesken</h2></div>';
     const sets=resultSets(d);
     return `<div class="results-grid${sets.length>1?' group-results':''}">${sets.map(({title,rows}) => {
       const first=rows.find(p=>p.rank===1);
+      if(!first)return `<section class="result-section"><div class="result-heading"><h2>${esc(title)}</h2></div>${rows.map(p=>`<div class="placement"><span class="place">${esc(p.rank)}</span><span class="name">${esc(p.name)}</span></div>`).join('')}</section>`;
       const podium=rows.filter(p=>p.rank===2||p.rank===3);
       const rest=rows.filter(p=>p.rank>3);
       const names=String(first.name).split(' / ').map(n=>`<span>${esc(n)}</span>`).join('<span class="winner-plus" aria-hidden="true">&amp;</span>');
-      return `<section class="result-section"><div class="result-heading"><h2>${esc(title)}</h2><span>${rows.length} ${d.entryMode==='1 vastaan 1'?'pelaajaa':'paria'}</span></div><div class="champion"><div class="winner-decoration" aria-hidden="true"><div class="winner-orbit"></div><div class="winner-court">${courtArt}</div>${Array.from({length:8},(_,i)=>`<i class="spark spark-${i}"></i>`).join('')}</div><div class="winner-copy"><div class="winner-badge"><span class="winner-seal">${trophy}</span><span class="winner-caption">VOITTAJA<span>01</span></span></div><h3>${names}</h3><div class="winner-signature">SEINÄ-JOE <span>×</span> BUENO</div></div><div class="winner-emblem" aria-hidden="true">${trophy}<span>GONA PADEL</span></div></div>${podium.length?`<div class="podium-grid">${podium.map(p=>`<article class="podium-card ${p.rank===2?'silver':'podium-bronze'}"><div class="podium-top"><span class="podium-rank">${String(p.rank).padStart(2,'0')}</span><span class="podium-label">${p.rank===2?'HOPEA':'PRONSSI'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 2 5 7 5-7h4l-6 10H9L3 2h4zm5 9a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 3-1 2-2 .3 1.5 1.5-.4 2.2 1.9-1 1.9 1-.4-2.2 1.5-1.5-2-.3-1-2z"/></svg></span></div><h3>${esc(p.name)}</h3></article>`).join('')}</div>`:''}${rest.length?`<div class="remaining-placements">${rest.map(p=>`<div class="placement" data-rank="${p.rank}"><span class="place">${String(p.rank).padStart(2,'0')}</span><span class="name">${esc(p.name)}</span></div>`).join('')}</div>`:''}</section>`;
+      return `<section class="result-section"><div class="result-heading"><h2>${esc(title)}</h2><span>${rows.length} ${d.entryMode==='1 vastaan 1'?'pelaajaa':'paria'}</span></div><div class="champion"><div class="winner-decoration" aria-hidden="true"><div class="winner-orbit"></div><div class="winner-court">${courtArt}</div>${Array.from({length:8},(_,i)=>`<i class="spark spark-${i}"></i>`).join('')}</div><div class="winner-copy"><div class="winner-badge"><span class="winner-seal">${trophy}</span><span class="winner-caption">VOITTAJA<span>01</span></span></div><h3>${names}</h3></div><div class="winner-emblem" aria-hidden="true">${trophy}</div></div>${podium.length?`<div class="podium-grid">${podium.map(p=>`<article class="podium-card ${p.rank===2?'silver':'podium-bronze'}"><div class="podium-top"><span class="podium-rank">${String(p.rank).padStart(2,'0')}</span><span class="podium-label">${p.rank===2?'HOPEA':'PRONSSI'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 2 5 7 5-7h4l-6 10H9L3 2h4zm5 9a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 3-1 2-2 .3 1.5 1.5-.4 2.2 1.9-1 1.9 1-.4-2.2 1.5-1.5-2-.3-1-2z"/></svg></span></div><h3>${esc(p.name)}</h3></article>`).join('')}</div>`:''}${rest.length?`<div class="remaining-placements">${rest.map(p=>`<div class="placement" data-rank="${p.rank}"><span class="place">${String(p.rank).padStart(2,'0')}</span><span class="name">${esc(p.name)}</span></div>`).join('')}</div>`:''}</section>`;
     }).join('')}</div>`;
   }
   function render(d, tab) {
     let html;
-    if(tab==='groups') html=`<div class="group-grid">${d.groups.map(g=>group(g,d)).join('')}</div>`;
+    const initialGroups=d.groups.filter(g=>!g.section);
+    if(tab==='groups') html=`<div class="group-grid">${initialGroups.map(g=>group(g,d)).join('')}</div>`;
     else if(tab==='bracket') html=bracket(d);
     else if(tab==='games') html=`<div class="all-matches">${d.matches.map(match).join('')}</div>`;
     else html=results(d);
-    const tabs=[['games','Ottelut'],...(d.groups.length?[['groups','Lohkot']]:[]),...(d.matches.some(m=>m.section==='upper')?[['bracket','Kaaviot']]:[]),['results','Tulokset']];
+    const tabs=[['games','Ottelut'],...(initialGroups.length?[['groups','Lohkot']]:[]),...(d.matches.some(m=>m.section==='upper')?[['bracket','Kaaviot']]:[]),['results','Tulokset']];
     return `<div class="toolbar"><nav class="tabs" role="tablist" aria-label="Turnauksen näkymä">${tabs.map(([key,label])=>`<button role="tab" type="button" data-tab="${key}" aria-selected="${tab===key}" aria-controls="view">${label}</button>`).join('')}</nav><div class="actions">${tab==='bracket'?'<button type="button" data-action="compact">Tiiviimpi kaavio</button>':''}<button type="button" data-action="screenshot">Jakokuvanäkymä</button><button type="button" data-action="print">Tulosta / PDF</button></div></div><div id="view" role="tabpanel">${html}</div>`;
   }
   const api = {esc,match,group,bracket,results,resultSets,render,bracketConnections,connectionPath};
@@ -115,20 +118,32 @@
   }
   const layoutObserver=new ResizeObserver(()=>requestAnimationFrame(drawConnections));
   if(document.fonts)document.fonts.ready.then(drawConnections);
-  function update() {
+  function update(next=data,nextTab=tab) {
+    const html=render(next,nextTab);
     const open=new Set([...root.querySelectorAll('details[open]')].map(e=>e.dataset.detail));
     const scroll=new Map([...root.querySelectorAll('[data-scroll]')].map(e=>[e.dataset.scroll,e.scrollLeft]));
-    root.innerHTML=render(data,tab);root.setAttribute('aria-busy','false');
+    const focusedTab=document.activeElement?.dataset?.tab;
+    const cards=[...root.querySelectorAll('[data-match]')];
+    const anchor=cards.map(card=>({id:card.dataset.match,top:card.getBoundingClientRect().top})).find(card=>card.top>=0&&card.top<(global.innerHeight||0));
+    const previousY=global.scrollY;
+    root.innerHTML=html;root.setAttribute('aria-busy','false');
+    data=next;tab=nextTab;
     document.body.classList.toggle('showing-results',tab==='results'&&data.isFinished);
     root.querySelectorAll('details').forEach(e=>{e.open=open.has(e.dataset.detail);});
     root.querySelectorAll('[data-scroll]').forEach(e=>{e.scrollLeft=scroll.get(e.dataset.scroll)||0;});
+    if(focusedTab) root.querySelector?.(`[data-tab="${focusedTab}"]`)?.focus({preventScroll:true});
     layoutObserver.disconnect();
     root.querySelectorAll('.tree-columns').forEach(board=>layoutObserver.observe(board));
-    requestAnimationFrame(drawConnections);
+    requestAnimationFrame(()=>{
+      drawConnections();
+      const card=anchor&&[...root.querySelectorAll('[data-match]')].find(card=>card.dataset.match===anchor.id);
+      if(card&&typeof global.scrollBy==='function') global.scrollBy(0,card.getBoundingClientRect().top-anchor.top);
+      else if(typeof previousY==='number'&&typeof global.scrollTo==='function') global.scrollTo(0,previousY);
+    });
   }
   root.addEventListener('click',event=>{
     const button=event.target.closest('button');if(!button||!data) return;
-    if(button.dataset.tab){tab=button.dataset.tab;update();return;}
+    if(button.dataset.tab){update(data,button.dataset.tab);return;}
     if(button.dataset.action==='compact') {document.body.classList.toggle('compact');requestAnimationFrame(drawConnections);}
     if(button.dataset.action==='screenshot') document.body.classList.add('presentation');
     if(button.dataset.action==='print') global.print();
@@ -141,26 +156,26 @@
     const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);
     try{
       const response=await fetch(`https://bxklcpvwtaeklormsdsk.supabase.co/functions/v1/tournament-draw?id=${encodeURIComponent(id)}`,{signal:controller.signal,cache:'no-store'});
-      if(response.status===404) throw new Error('Turnausta ei löytynyt. Järjestäjän tulee julkaista katselulinkki sovelluksesta.');
-      if(!response.ok) throw new Error('Verkkoyhteys katkesi. Yritetään pian uudelleen.');
+      if(response.status===404) throw new ViewerError('Turnausta ei löytynyt.');
+      if(!response.ok) throw new ViewerError('Yhteys katkesi. Yritetään uudelleen.');
       const next=await response.json();
-      if(!Array.isArray(next.matches)||!Array.isArray(next.groups)||!Array.isArray(next.placements))throw new Error('Turnauksen tietoja ei voitu lukea.');
-      data=next;failures=0;
-      if(!tab) tab=data.isFinished?'results':data.groups.some(g=>!g.section)?'groups':'bracket';
-      const signature=JSON.stringify(data);
-      if(revision!==signature){revision=signature;update();}
+      if(!Array.isArray(next.matches)||!Array.isArray(next.groups)||!Array.isArray(next.placements))throw new ViewerError('Turnauksen tietoja ei voitu lukea.');
+      const nextTab=tab||(next.isFinished?'results':next.groups.some(g=>!g.section)?'groups':'bracket');
+      const signature=JSON.stringify(next);
+      if(revision!==signature){update(next,nextTab);revision=signature;}
+      failures=0;
       document.getElementById('title').textContent=data.name;
       document.title=`${data.name} · GonaPadel`;
       document.getElementById('description').textContent=`${data.format} · ${data.entryMode} · ${data.rules}`;
       document.getElementById('state').textContent=data.isFinished?'TURNAUS VALMIS':'● LIVE';
-      connection.className='';connection.textContent=`Tulokset ${new Date(data.updatedAt).toLocaleString('fi-FI')} · Tarkistettu ${new Date().toLocaleTimeString('fi-FI')} · Automaattinen päivitys 15 s`;
-    }catch(error){failures++;connection.className='error';connection.textContent=`${error.message}${data?' Viimeksi ladatut tulokset näkyvät edelleen.':''}`;root.setAttribute('aria-busy','false');}
+      connection.className='';connection.textContent=`Päivitetty ${new Date(data.updatedAt).toLocaleString('fi-FI',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}`;
+    }catch(error){failures++;connection.className='error';connection.textContent=`${error instanceof ViewerError?error.message:'Lataus epäonnistui. Yritetään uudelleen.'}${data?' Viimeisimmät tulokset näkyvät edelleen.':''}`;root.setAttribute('aria-busy','false');}
     finally{clearTimeout(timeout);loading=false;schedule();}
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){clearTimeout(timer);load();}});
   global.addEventListener('online',()=>{clearTimeout(timer);load();});
   global.addEventListener('pageshow',event=>{if(event.persisted){clearTimeout(timer);load();}});
   if(!id||!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id)){
-    connection.className='error';connection.textContent='Katselulinkistä puuttuu kelvollinen turnauksen tunniste. Avaa järjestäjän jakama koko linkki.';root.setAttribute('aria-busy','false');
+    connection.className='error';connection.textContent='Virheellinen katselulinkki.';root.setAttribute('aria-busy','false');
   }else load();
 })(typeof globalThis!=='undefined'?globalThis:this);
