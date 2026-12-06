@@ -25,7 +25,9 @@
   }
   function bracket(d) {
     return `<p class="hint">Vieritä sivulle nähdäksesi jatkokierrokset. Jatkopaikat täyttyvät tulosten perusteella.</p>${['upper','lower'].map(section => {
-      const games = d.matches.filter(m => m.section === section);
+      const pool=d.groups.find(g=>g.section===section);
+      if(pool)return `<section><h2 class="section-title"><span class="section-tag ${section}">${sections[section]}</span></h2><p class="hint">Kolmen osallistujan minilohko: A–B, A–C ja B–C. Jokaiselle kaksi ottelua. Sijoitukset 1–3 ratkaistaan ilman erillistä finaalia tai vapaavuoroa. Voitto 3 p, tasapeli 1 p; tasapisteissä eräero, piste-ero, tehdyt pisteet ja alkuperäinen arvontajärjestys.</p>${group(pool,d)}</section>`;
+      const games = d.matches.filter(m => m.section === section && !d.groups.some(g=>g.id===m.groupID));
       if (!games.length) return '';
       const rounds = [...new Set(games.map(m => m.round))].sort((a,b) => a-b);
       const height = Math.max(1,games.filter(m => m.round === rounds[0]).length)*190;
@@ -105,7 +107,7 @@
       const next=await response.json();
       if(!Array.isArray(next.matches)||!Array.isArray(next.groups)||!Array.isArray(next.placements))throw new Error('Turnauksen tietoja ei voitu lukea.');
       data=next;failures=0;
-      if(!tab) tab=data.isFinished?'results':data.groups.length?'groups':'bracket';
+      if(!tab) tab=data.isFinished?'results':data.groups.some(g=>!g.section)?'groups':'bracket';
       const signature=JSON.stringify(data);
       if(revision!==signature){revision=signature;update();}
       document.getElementById('title').textContent=data.name;
