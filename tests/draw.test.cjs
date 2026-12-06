@@ -14,9 +14,27 @@ test('all public views escape player names and never interpolate markup',()=>{
     const html=p.render(d,tab);assert.ok(!html.includes('<script>'));assert.ok(html.includes('&lt;script&gt;'));assert.ok(html.includes('Laura &amp; Jani'));
   }
 });
-test('upper and lower have separate champions and final rankings',()=>{
-  const html=p.results(d);assert.equal((html.match(/class="champion"/g)||[]).length,2);
-  assert.ok(html.includes('Yläkaavio'));assert.ok(html.includes('Alakaavio'));assert.ok(html.includes('02'));
+test('a bracket has one overall champion and consolation is part of the final ranking',()=>{
+  const html=p.results(d);assert.equal((html.match(/class="champion"/g)||[]).length,1);
+  assert.ok(html.includes('Lopputulokset'));assert.ok(!html.includes('<h2>Alakaavio'));
+  assert.deepEqual(p.resultSets(d)[0].rows.map(p=>p.rank),[1,2,3,4]);
+});
+test('eight-entry legacy and current publications put the consolation winner fifth',()=>{
+  const placements=Array.from({length:8},(_,i)=>({id:`p${i}`,rank:i%4+1,name:`Pari ${i+1}`,section:i<4?'Yläkaavio':'Alakaavio'}));
+  for(const rows of [placements,placements.map((p,i)=>({...p,rank:i+1}))]) {
+    const data={...d,placements:rows};
+    assert.deepEqual(p.resultSets(data)[0].rows.map(p=>p.rank),[1,2,3,4,5,6,7,8]);
+    const html=p.results(data);
+    assert.equal((html.match(/class="champion"/g)||[]).length,1);
+    assert.ok(html.includes('data-rank="5"><span class="place">05</span><span class="name">Pari 5'));
+  }
+});
+test('separate initial groups retain their own standings and tied places retain every name',()=>{
+  const groupData={...d,placements:[{...d.placements[0],section:'Lohko A'},{...d.placements[1],section:'Lohko A'},
+    {...d.placements[2],section:'Lohko B'},{...d.placements[3],section:'Lohko B'}]};
+  assert.equal(p.resultSets(groupData).length,2);
+  const tied={...d,placements:[{id:'a',rank:1,name:'A',section:'Yläkaavio'},{id:'b',rank:3,name:'B',section:'Yläkaavio'},{id:'c',rank:3,name:'C',section:'Yläkaavio'}]};
+  const html=p.results(tied);assert.ok(html.includes('<h3>B</h3>'));assert.ok(html.includes('<h3>C</h3>'));
 });
 test('bracket preserves independent point scores and deciding tie-break',()=>{
   const html=p.bracket(d);assert.ok(html.includes('12–8'));assert.ok(html.includes('10–10 · TB 9–7'));
@@ -50,7 +68,7 @@ test('three-entry consolation renders as round robin with three games and no kno
   const data={...d,groups:[{id:'three',name:'Alakaavio · kolmen osallistujan lohko',section:'lower',rows:[]}],
     matches:[{...d.matches[1],id:'ab',groupID:'three',round:1},{...d.matches[1],id:'ac',groupID:'three',round:2},{...d.matches[1],id:'bc',groupID:'three',round:3}]};
   const html=p.bracket(data);
-  assert.ok(html.includes('A–B, A–C ja B–C'));assert.ok(html.includes('ilman erillistä finaalia tai vapaavuoroa'));
+  assert.ok(html.includes('3 osallistujaa · 2 ottelua / osallistuja'));assert.ok(!html.includes('Vieritä sivulle'));
   assert.ok(!html.includes('tree-columns'));assert.equal((html.match(/data-match=/g)||[]).length,3);
 });
 test('live viewer polls every 15 seconds and applies scores without reload, retaining navigation and scroll',async()=>{
