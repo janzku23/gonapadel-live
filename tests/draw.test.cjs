@@ -46,6 +46,13 @@ test('court names and schedule slots are shown safely on every match',()=>{
   assert.ok(html.includes('Joe &lt;Central&gt; · vuoro 3'));assert.ok(!html.includes('Joe <Central>'));
   assert.ok(p.match({...d.matches[0],court:2,slot:1}).includes('Kenttä 2'));
 });
+test('three-entry consolation renders as round robin with three games and no knockout tree',()=>{
+  const data={...d,groups:[{id:'three',name:'Alakaavio · kolmen osallistujan lohko',section:'lower',rows:[]}],
+    matches:[{...d.matches[1],id:'ab',groupID:'three',round:1},{...d.matches[1],id:'ac',groupID:'three',round:2},{...d.matches[1],id:'bc',groupID:'three',round:3}]};
+  const html=p.bracket(data);
+  assert.ok(html.includes('A–B, A–C ja B–C'));assert.ok(html.includes('ilman erillistä finaalia tai vapaavuoroa'));
+  assert.ok(!html.includes('tree-columns'));assert.equal((html.match(/data-match=/g)||[]).length,3);
+});
 test('live viewer polls every 15 seconds and applies scores without reload, retaining navigation and scroll',async()=>{
   const timers=new Map(),events=new Map(),documentEvents=new Map();let sequence=0,requests=0;
   const scroll={dataset:{scroll:'upper'},scrollLeft:0};
