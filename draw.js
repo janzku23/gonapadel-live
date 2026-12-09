@@ -198,7 +198,7 @@
       if(revision!==signature){update(next,nextTab);revision=signature;}
       failures=0;
       document.getElementById('title').textContent=data.name;
-      document.title=`${data.name} · GonaPadel`;
+      document.title=`GonaPadel – ${data.name}`;
       document.getElementById('description').textContent=`${data.format} · ${data.entryMode} · ${data.rules}`;
       document.getElementById('state').textContent=data.isFinished?'TURNAUS VALMIS':'● LIVE';
       connection.className='';connection.textContent=`Päivitetty ${new Date(data.updatedAt).toLocaleString('fi-FI',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}`;
