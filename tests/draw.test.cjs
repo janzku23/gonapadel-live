@@ -9,6 +9,28 @@ const d={name:'Cup',isFinished:true,groups:[],matches:[
   {id:'m2',section:'lower',round:1,number:2,roundTitle:'Finaali',a:'Mikko',b:'Matti',score:'10–10 · TB 9–7',complete:true},
 ],placements:[{id:'p1',rank:1,name:'Laura & Jani',section:'Yläkaavio'},{id:'p2',rank:2,name:'Anna <script>alert(1)</script>',section:'Yläkaavio'},
   {id:'p3',rank:1,name:'Mikko',section:'Alakaavio'},{id:'p4',rank:2,name:'Matti',section:'Alakaavio'}]};
+test('placement trees render separately and every main or losing match appears exactly once',()=>{
+  const game=(id,section,round,position,placementID)=>({id,section,round,position,placementID,number:1,roundTitle:'Sijoitusottelu',a:'A',b:'B'});
+  const data={...d,placementBrackets:[{id:'five',section:'upper',firstRank:5,lastRank:8,title:'Sijat 5–8'},{id:'seven',section:'upper',firstRank:7,lastRank:8,title:'Sijat 7–8'},{id:'thirteen',section:'lower',firstRank:13,lastRank:16,title:'Sijat 13–16'},{id:'fifteen',section:'lower',firstRank:15,lastRank:16,title:'Sijat 15–16'}],
+    matches:[...d.matches,game('5a','upper',1,0,'five'),game('5b','upper',1,1,'five'),game('5f','upper',2,0,'five'),game('7f','upper',1,0,'seven'),game('13a','lower',1,0,'thirteen'),game('13b','lower',1,1,'thirteen'),game('13f','lower',2,0,'thirteen'),game('15f','lower',1,0,'fifteen')]};
+  const html=p.bracket(data);
+  for(const match of data.matches)assert.equal(html.split(`data-match="${match.id}"`).length-1,1,match.id);
+  for(const range of data.placementBrackets)assert.ok(html.includes(`aria-label="${range.title}, vieritettävä kaavio"`));
+  assert.ok(html.includes('data-target="5f" data-sources="5a,5b"'));
+  assert.ok(html.includes('data-target="13f" data-sources="13a,13b"'));
+  assert.ok(!html.includes('data-target="5f" data-sources="13a'));
+});
+test('three entrants in a placement range use their own pool and overall place numbers',()=>{
+  const range={id:'five',section:'upper',firstRank:5,lastRank:7,title:'Sijat 5–7'};
+  const pool={id:'pool',name:range.title,section:'upper',placementID:'five',firstRank:5,rows:['A','B','C'].map(name=>({name,played:2,wins:1,difference:0,points:3}))};
+  const data={...d,placementBrackets:[range],groups:[pool],matches:[...d.matches,...[1,2,3].map(i=>({id:`pool${i}`,section:'upper',placementID:'five',groupID:'pool',round:i,number:i,a:'A',b:'B',roundTitle:'Lohkokierros'}))]};
+  const html=p.bracket(data);
+  assert.equal((html.match(/<table/g)||[]).length,1);
+  for(const rank of [5,6,7])assert.ok(html.includes(`<td class="rank"><span>${rank}</span>`));
+  assert.ok(html.includes('Yläkaavio, vieritettävä kaavio'));
+  assert.ok(html.includes('Sijat 5–7'));
+  assert.ok(!html.includes('aria-label="Sijat 5–7, vieritettävä kaavio"'));
+});
 test('all public views escape player names and never interpolate markup',()=>{
   for(const tab of ['games','bracket','results']){
     const html=p.render(d,tab);assert.ok(!html.includes('<script>'));assert.ok(html.includes('&lt;script&gt;'));assert.ok(html.includes('Laura &amp; Jani'));

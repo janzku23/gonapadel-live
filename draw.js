@@ -44,7 +44,7 @@
     const groups=new Map();
     for(const m of matches){const slot=Number.isInteger(m.slot)&&m.slot>0?m.slot:null;if(!groups.has(slot))groups.set(slot,[]);groups.get(slot).push(m);}
     return [...groups].sort(([a],[b])=>(a??Infinity)-(b??Infinity)).map(([slot,games])=>({slot,
-      title:slot?`Vuoro ${slot}`:games.every(m=>m.complete&&!m.score)?'Vapaavuorot':'Muut ottelut',
+      title:slot?`Vuoro ${slot}`:games.every(m=>m.bye||m.complete&&!m.score)?'Vapaavuorot':'Muut ottelut',
       matches:[...games].sort((a,b)=>(a.court??Infinity)-(b.court??Infinity)||(a.number||0)-(b.number||0))}));
   }
   function waveHeader(title,time,count) {
@@ -54,7 +54,7 @@
     return `<div class="match-waves">${matchWaves(matches).map(w=>`<section class="wave-group" data-wave="${w.slot??0}" aria-label="${esc(w.title)}">${waveHeader(w.title,scheduleTime(w.matches[0]?.scheduledAt,d.schedule),w.matches.length)}<div class="all-matches">${w.matches.map(m=>match(m,d.schedule,false)).join('')}</div></section>`).join('')}</div>`;
   }
   function group(g, d) {
-    return `<section class="panel"><h2>${esc(g.name)}</h2><table aria-label="${esc(g.name)} sijoitukset"><thead><tr><th>#</th><th>OSALLISTUJA</th><th>O</th><th>V</th><th>±</th><th>P</th></tr></thead><tbody>${g.rows.map((r,i) => `<tr><td class="rank"><span>${i+1}</span></td><td class="name">${esc(r.name)}</td><td>${esc(r.played)}</td><td>${esc(r.wins)}</td><td>${r.difference > 0 ? '+' : ''}${esc(r.difference)}</td><td class="total">${esc(r.points)}</td></tr>`).join('')}</tbody></table><details data-detail="${esc(g.id)}"><summary>Ottelut &amp; tulokset</summary><div class="group-matches">${waveList(d,d.matches.filter(m => m.groupID === g.id))}</div></details></section>`;
+    return `<section class="panel"><h2>${esc(g.name)}</h2><table aria-label="${esc(g.name)} sijoitukset"><thead><tr><th>#</th><th>OSALLISTUJA</th><th>O</th><th>V</th><th>±</th><th>P</th></tr></thead><tbody>${g.rows.map((r,i) => `<tr><td class="rank"><span>${esc((g.firstRank??1)+i)}</span></td><td class="name">${esc(r.name)}</td><td>${esc(r.played)}</td><td>${esc(r.wins)}</td><td>${r.difference > 0 ? '+' : ''}${esc(r.difference)}</td><td class="total">${esc(r.points)}</td></tr>`).join('')}</tbody></table><details data-detail="${esc(g.id)}"><summary>Ottelut &amp; tulokset</summary><div class="group-matches">${waveList(d,d.matches.filter(m => m.groupID === g.id))}</div></details></section>`;
   }
   function bracketConnections(games) {
     return games.filter(m=>m.round>1).map(target=>({
@@ -69,18 +69,21 @@
     return sources.map(s=>`M ${s.x} ${s.y} H ${bridge}`).join(' ')+
       ` M ${bridge} ${Math.min(...ys)} V ${Math.max(...ys)} M ${bridge} ${target.y} H ${target.x}`;
   }
-  function bracket(d) {
-    return `${['upper','lower'].map(section => {
-      const pool=d.groups.find(g=>g.section===section);
-      if(pool)return `<section><h2 class="section-title"><span class="section-tag ${section}">${sections[section]}</span><span class="pool-format">3 osallistujaa · 2 ottelua / osallistuja</span></h2>${group(pool,d)}</section>`;
-      const games = d.matches.filter(m => m.section === section && !d.groups.some(g=>g.id===m.groupID));
+  function bracketNode(d,section,placement=null) {
+      const placementID=placement?.id??null;
+      const title=placement?.title??sections[section];
+      const pool=d.groups.find(g=>g.section===section&&(g.placementID??null)===placementID);
+      if(pool)return `<section><h2 class="section-title"><span class="section-tag ${section}">${esc(title)}</span><span class="pool-format">3 osallistujaa · 2 ottelua / osallistuja</span></h2>${group(pool,d)}</section>`;
+      const games = d.matches.filter(m => m.section === section && (m.placementID??null)===placementID && !d.groups.some(g=>g.id===m.groupID));
       if (!games.length) return '';
       const rounds = [...new Set(games.map(m => m.round))].sort((a,b) => a-b);
       const height = Math.max(1,games.filter(m => m.round === rounds[0]).length)*190;
-      const bronze = d.matches.find(m => m.section === (section === 'upper' ? 'bronze' : 'lowerBronze'));
+      const bronze = placement ? null : d.matches.find(m => m.section === (section === 'upper' ? 'bronze' : 'lowerBronze'));
       const connectors=bracketConnections(games).map(c=>`<path data-target="${esc(c.target)}" data-sources="${c.sources.map(esc).join(',')}"></path>`).join('');
-      return `<section><h2 class="section-title"><span class="section-tag ${section}">${sections[section]}</span></h2><div class="tree" data-scroll="${section}" tabindex="0" role="region" aria-label="${sections[section]}, vieritettävä kaavio"><div class="tree-columns" style="--tree-height:${height}px"><svg class="tree-connectors" aria-hidden="true" focusable="false">${connectors}</svg>${rounds.map(round => {const rows=games.filter(m=>m.round===round);return `<div class="tree-col"><h3 class="round-name">${esc(rows[0].roundTitle)}</h3><div class="tree-slots">${rows.map(m=>match(m,d.schedule)).join('')}</div></div>`;}).join('')}</div></div>${bronze ? `<div class="bronze">${match(bronze,d.schedule)}</div>` : ''}</section>`;
-    }).join('')}`;
+      return `<section${placement?` data-placement="${esc(placement.id)}"`:''}><h2 class="section-title"><span class="section-tag ${section}">${esc(title)}</span></h2><div class="tree" data-scroll="${esc(placementID??section)}" tabindex="0" role="region" aria-label="${esc(title)}, vieritettävä kaavio"><div class="tree-columns" style="--tree-height:${height}px"><svg class="tree-connectors" aria-hidden="true" focusable="false">${connectors}</svg>${rounds.map(round => {const rows=games.filter(m=>m.round===round);return `<div class="tree-col"><h3 class="round-name">${esc(rows[0].roundTitle)}</h3><div class="tree-slots">${rows.map(m=>match(m,d.schedule)).join('')}</div></div>`;}).join('')}</div></div>${bronze ? `<div class="bronze">${match(bronze,d.schedule)}</div>` : ''}</section>`;
+  }
+  function bracket(d) {
+    return ['upper','lower'].map(section => bracketNode(d,section)+(d.placementBrackets??[]).filter(p=>p.section===section).sort((a,b)=>a.firstRank-b.firstRank).map(p=>bracketNode(d,section,p)).join('')).join('');
   }
   function resultSets(d) {
     const upper=d.placements.filter(p=>p.section==='Yläkaavio');
