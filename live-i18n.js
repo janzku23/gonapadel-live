@@ -1,8 +1,10 @@
 /* Browser language follows the device/browser preference. Finnish only for fi locales. */
 (function (global) {
   'use strict';
-  const language = String(global.navigator?.language || global.navigator?.languages?.[0] || 'en');
-  const lang = /^fi(?:-|$)/i.test(language) ? 'fi' : 'en';
+  let requested;
+  try { requested = new URLSearchParams(global.location?.search || '').get('lang'); } catch {}
+  const language = ['fi','en'].includes(requested) ? requested : String(global.navigator?.language || global.navigator?.languages?.[0] || 'en');
+  const lang = /^fi(?:-|_|$)/i.test(language) ? 'fi' : 'en';
   const messages = {
     fi: {
       eyebrow:'KENTÄLTÄ SUORAAN SINULLE',headline:'Peli elää. Seuraa mukana.',
@@ -58,3 +60,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',apply,{once:true});
   else apply();
 })(typeof window !== 'undefined' ? window : globalThis);
+

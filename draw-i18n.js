@@ -1,0 +1,222 @@
+/* Draw-specific UI strings. Player/team names are never passed to systemText. */
+(function(global) {
+  'use strict';
+  const messages={
+  "fi": {
+    "%@ ottelua": "%@ ottelua",
+    "%@ pistettä yhteensä": "%@ pistettä yhteensä",
+    "1 ottelu": "1 ottelu",
+    "1 vastaan 1": "1 vastaan 1",
+    "2 erää · super tie-break %@": "2 erää · super tie-break %@",
+    "2 voittoerää · tie-break %@": "2 voittoerää · tie-break %@",
+    "ALKAA": "ALKAA",
+    "ARVIOITU PÄÄTTYMINEN": "ARVIOITU PÄÄTTYMINEN",
+    "Aikataulu": "Aikataulu",
+    "Alakaavio": "Alakaavio",
+    "Alakaavion pronssi": "Alakaavion pronssi",
+    "Alkulohkot": "Alkulohkot",
+    "Arvo parit": "Arvo parit",
+    "Ei pelattavaa ottelua": "Ei pelattavaa ottelua",
+    "Finaali": "Finaali",
+    "HOPEA": "HOPEA",
+    "Kaavio": "Kaavio",
+    "Kenttä %@": "Kenttä %@",
+    "Keskeytys": "Keskeytys",
+    "Lohkot": "Lohkot",
+    "Lohkot + kaaviot": "Lohkot + kaaviot",
+    "Lopputulokset": "Lopputulokset",
+    "Luovutus": "Luovutus",
+    "Muut ottelut": "Muut ottelut",
+    "Ottelu %@ min · vaihto %@ min · lepo vähintään %@ min": "Ottelu %@ min · vaihto %@ min · lepo vähintään %@ min",
+    "PRONSSI": "PRONSSI",
+    "Pronssiottelu": "Pronssiottelu",
+    "Puolivälierät": "Puolivälierät",
+    "Sija %@": "Sija %@",
+    "Turnaus": "Turnaus",
+    "Turnausta ei löytynyt.": "Turnausta ei löytynyt.",
+    "VOITTAJA": "VOITTAJA",
+    "Valmiit parit": "Valmiit parit",
+    "Vapaavuoro": "Vapaavuoro",
+    "Vapaavuorot": "Vapaavuorot",
+    "Vuoro %@": "Vuoro %@",
+    "Välierät": "Välierät",
+    "Yläkaavio": "Yläkaavio",
+    "Alkulohko": "Alkulohko",
+    "Ottelut & tulokset": "Ottelut & tulokset",
+    "sijoitukset": "sijoitukset",
+    "vieritettävä kaavio": "vieritettävä kaavio",
+    "3 osallistujaa · 2 ottelua / osallistuja": "3 osallistujaa · 2 ottelua / osallistuja",
+    "Turnaus kesken": "Turnaus kesken",
+    "Turnauksen näkymä": "Turnauksen näkymä",
+    "Tiiviimpi kaavio": "Tiiviimpi kaavio",
+    "Jakokuvanäkymä": "Jakokuvanäkymä",
+    "Tulosta / PDF": "Tulosta / PDF",
+    "ARVIOITU LOPPU": "ARVIOITU LOPPU",
+    "Automaattinen luovutus": "Automaattinen luovutus",
+    "Yhteys katkesi. Yritetään uudelleen.": "Yhteys katkesi. Yritetään uudelleen.",
+    "Turnauksen tietoja ei voitu lukea.": "Turnauksen tietoja ei voitu lukea.",
+    "Lataus epäonnistui. Yritetään uudelleen.": "Lataus epäonnistui. Yritetään uudelleen.",
+    "Viimeisimmät tulokset näkyvät edelleen.": "Viimeisimmät tulokset näkyvät edelleen.",
+    "Virheellinen katselulinkki.": "Virheellinen katselulinkki.",
+    "Ladataan turnausta…": "Ladataan turnausta…",
+    "Päivitetty %@": "Päivitetty %@",
+    "TURNAUS VALMIS": "TURNAUS VALMIS",
+    "● LIVE": "● LIVE",
+    "2 voittoerää": "2 voittoerää",
+    "2 erää": "2 erää",
+    "tie-break %@": "tie-break %@",
+    "super tie-break %@": "super tie-break %@",
+    "kolmen osallistujan lohko": "kolmen osallistujan lohko",
+    "PELAAJA": "PELAAJA",
+    "OSALLISTUJA": "OSALLISTUJA",
+    "O": "O",
+    "V": "V",
+    "P": "P",
+    "Ottelut": "Ottelut",
+    "Kaaviot": "Kaaviot",
+    "Tulokset": "Tulokset",
+    "Voittaja": "Voittaja",
+    "Sijat %@–%@": "Sijat %@–%@",
+    "Kierros %@": "Kierros %@",
+    "Lohkokierros %@": "Lohkokierros %@",
+    "Lohko %@": "Lohko %@",
+    "Ottelun %@ voittaja": "Ottelun %@ voittaja",
+    "Ottelun %@ häviäjä": "Ottelun %@ häviäjä",
+    "Lohko %@ · %@.": "Lohko %@ · %@.",
+    "Ei osallistujaa": "Ei osallistujaa",
+    "Odottaa": "Odottaa",
+    "Molemmat luovuttaneet": "Molemmat luovuttaneet",
+    "Luovuttanut": "Luovuttanut",
+    "molemmat pois": "molemmat pois",
+    "W.O. · molemmat pois": "W.O. · molemmat pois",
+    "LADATAAN": "LADATAAN",
+    "%@ pelaajaa": "%@ pelaajaa",
+    "%@ paria": "%@ paria",
+    "Pelivuoro": "Pelivuoro"
+  },
+  "en": {
+    "%@ ottelua": "%@ matches",
+    "%@ pistettä yhteensä": "%@ total points",
+    "1 ottelu": "1 match",
+    "1 vastaan 1": "Singles",
+    "2 erää · super tie-break %@": "2 sets · super tie-break to %@",
+    "2 voittoerää · tie-break %@": "Best of 3 sets · tie-break to %@",
+    "ALKAA": "STARTS",
+    "ARVIOITU PÄÄTTYMINEN": "ESTIMATED FINISH",
+    "Aikataulu": "Schedule",
+    "Alakaavio": "Consolation draw",
+    "Alakaavion pronssi": "Consolation bronze",
+    "Alkulohkot": "Initial groups",
+    "Arvo parit": "Random pairs",
+    "Ei pelattavaa ottelua": "No match to play",
+    "Finaali": "Final",
+    "HOPEA": "SILVER",
+    "Kaavio": "Bracket",
+    "Kenttä %@": "Court %@",
+    "Keskeytys": "Retirement",
+    "Lohkot": "Groups",
+    "Lohkot + kaaviot": "Groups + playoffs",
+    "Lopputulokset": "Final standings",
+    "Luovutus": "Walkover",
+    "Muut ottelut": "Other matches",
+    "Ottelu %@ min · vaihto %@ min · lepo vähintään %@ min": "Match %@ min · changeover %@ min · at least %@ min rest",
+    "PRONSSI": "BRONZE",
+    "Pronssiottelu": "Bronze match",
+    "Puolivälierät": "Quarterfinals",
+    "Sija %@": "Place %@",
+    "Turnaus": "Tournament",
+    "Turnausta ei löytynyt.": "Tournament not found.",
+    "VOITTAJA": "WINNER",
+    "Valmiit parit": "Fixed pairs",
+    "Vapaavuoro": "Bye",
+    "Vapaavuorot": "Byes",
+    "Vuoro %@": "Playing slot %@",
+    "Välierät": "Semifinals",
+    "Yläkaavio": "Main draw",
+    "Alkulohko": "Initial group",
+    "Ottelut & tulokset": "Matches & results",
+    "sijoitukset": "standings",
+    "vieritettävä kaavio": "scrollable draw",
+    "3 osallistujaa · 2 ottelua / osallistuja": "3 participants · 2 matches per participant",
+    "Turnaus kesken": "Tournament in progress",
+    "Turnauksen näkymä": "Tournament view",
+    "Tiiviimpi kaavio": "Compact draw",
+    "Jakokuvanäkymä": "Share image view",
+    "Tulosta / PDF": "Print / PDF",
+    "ARVIOITU LOPPU": "ESTIMATED FINISH",
+    "Automaattinen luovutus": "Automatic walkover",
+    "Yhteys katkesi. Yritetään uudelleen.": "Connection lost. Retrying.",
+    "Turnauksen tietoja ei voitu lukea.": "Unable to read the tournament data.",
+    "Lataus epäonnistui. Yritetään uudelleen.": "Unable to load. Retrying.",
+    "Viimeisimmät tulokset näkyvät edelleen.": "The latest results are still shown.",
+    "Virheellinen katselulinkki.": "Invalid live link.",
+    "Ladataan turnausta…": "Loading tournament…",
+    "Päivitetty %@": "Updated %@",
+    "TURNAUS VALMIS": "TOURNAMENT FINISHED",
+    "● LIVE": "● LIVE",
+    "2 voittoerää": "Best of 3 sets",
+    "2 erää": "2 sets",
+    "tie-break %@": "tie-break to %@",
+    "super tie-break %@": "super tie-break to %@",
+    "kolmen osallistujan lohko": "three-participant group",
+    "PELAAJA": "PLAYER",
+    "OSALLISTUJA": "PARTICIPANT",
+    "O": "MP",
+    "V": "W",
+    "P": "Pts",
+    "Ottelut": "Matches",
+    "Kaaviot": "Draws",
+    "Tulokset": "Results",
+    "Voittaja": "Winner",
+    "Sijat %@–%@": "Places %@–%@",
+    "Kierros %@": "Round %@",
+    "Lohkokierros %@": "Group round %@",
+    "Lohko %@": "Group %@",
+    "Ottelun %@ voittaja": "Winner of match %@",
+    "Ottelun %@ häviäjä": "Loser of match %@",
+    "Lohko %@ · %@.": "Group %@ · %@.",
+    "Ei osallistujaa": "No participant",
+    "Odottaa": "Pending",
+    "Molemmat luovuttaneet": "Both withdrawn",
+    "Luovuttanut": "Withdrawn",
+    "molemmat pois": "both withdrawn",
+    "W.O. · molemmat pois": "W.O. · both withdrawn",
+    "LADATAAN": "LOADING",
+    "%@ pelaajaa": "%@ players",
+    "%@ paria": "%@ pairs",
+    "Pelivuoro": "Playing slot"
+  }
+};
+
+  const normalizeLanguage = value => /^fi(?:-|_|$)/i.test(String(value || 'en')) ? 'fi' : 'en';
+  function forLanguage(value) {
+    const lang=normalizeLanguage(value), locale=lang==='fi'?'fi-FI':'en-GB';
+    const t=(key,...args)=>String(messages[lang][key]??key).replace(/%@/g,()=>String(args.shift()??'–'));
+    const patterns=[];
+    const patternKeys=['Lohko %@','Ottelun %@ voittaja','Ottelun %@ häviäjä','Sija %@','Sijat %@–%@','Kierros %@','Lohkokierros %@','%@ pistettä yhteensä','tie-break %@','super tie-break %@','2 voittoerää · tie-break %@','2 erää · super tie-break %@','Vuoro %@','Ottelu %@ min · vaihto %@ min · lepo vähintään %@ min'];
+    const escape=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    for(const key of patternKeys)for(const sourceLang of ['fi','en']) {
+      const source=messages[sourceLang][key]??key;
+      const expression='^'+source.split('%@').map(escape).join(key==='Lohko %@'?'([A-Z])':'(\\d+)')+'$';
+      patterns.push({key,regex:new RegExp(expression)});
+    }
+    function systemText(input) {
+      const value=String(input??'');
+      if(Object.hasOwn(messages.fi,value))return t(value);
+      const reverse=Object.keys(messages.en).find(key=>messages.en[key]===value);
+      if(reverse)return t(reverse);
+      if(/^(?:Lohko|Group) [A-Z] · \d+\.$/.test(value)){const [group,rank]=value.split(' · ');return systemText(group)+' · '+rank;}
+      for(const {key,regex} of patterns) {const match=value.match(regex);if(match)return t(key,...match.slice(1));}
+      if(value.includes(' · '))return value.split(' · ').map(systemText).join(' · ');
+      return value;
+    }
+    const isParticipantPlaceholder=value=>/^(?:Vapaavuoro|Bye|Ei osallistujaa|No participant|Odottaa|Pending|Ottelun \d+ (?:voittaja|häviäjä)|(?:Winner|Loser) of match \d+|(?:Lohko|Group) [A-Z] · \d+\.)$/.test(String(value));
+    return {lang,locale,t,systemText,isParticipantPlaceholder};
+  }
+  let requested;
+  try {requested=new URLSearchParams(global.location?.search||'').get('lang');} catch {}
+  const selected=forLanguage(['fi','en'].includes(requested)?requested:global.LiveI18n?.lang||global.navigator?.language||'en');
+  const api={...selected,forLanguage};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;
+  global.DrawI18n=api;
+})(typeof globalThis!=='undefined'?globalThis:this);

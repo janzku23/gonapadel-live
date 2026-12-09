@@ -1,40 +1,43 @@
 <!doctype html>
-<html lang="fi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#182b2e">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <title>GonaPadel – turnaukset</title>
-  <meta name="description" content="Kaaviot, lohkot ja ottelutulokset. Seuraa turnausta livenä.">
+  <title>GonaPadel – Live</title>
+  <meta name="description" content="Kaaviot, lohkot ja tulokset • Draws, groups and results">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="GonaPadel">
-  <meta property="og:locale" content="fi_FI">
-  <meta property="og:title" content="GonaPadel – turnaukset">
-  <meta property="og:description" content="Kaaviot, lohkot ja ottelutulokset. Seuraa turnausta livenä.">
-  <meta property="og:image" content="https://janzku23.github.io/gonapadel-live/draw-share-v1.png">
-  <meta property="og:image:secure_url" content="https://janzku23.github.io/gonapadel-live/draw-share-v1.png">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="fi_FI">
+  <meta property="og:title" content="GonaPadel – Live">
+  <meta property="og:description" content="Kaaviot, lohkot ja tulokset • Draws, groups and results">
+  <meta property="og:image" content="https://janzku23.github.io/gonapadel-live/draw-share-v2.png">
+  <meta property="og:image:secure_url" content="https://janzku23.github.io/gonapadel-live/draw-share-v2.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="GonaPadel – kaaviot, lohkot ja tulokset">
+  <meta property="og:image:alt" content="GonaPadel – Kaaviot / Draws · Lohkot / Groups · Tulokset / Results">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="draw.css?v=9">
-  <script src="draw.js?v=10" defer></script>
+  <script src="live-i18n.js?v=2" defer></script>
+  <script src="draw-i18n.js?v=1" defer></script>
+  <script src="draw.js?v=11" defer></script>
 </head>
 <body>
   <div class="page">
     <header class="hero">
       <div class="hero-court" id="hero-court" aria-hidden="true"></div>
       <div class="brandline"><span>GONA PADEL</span></div>
-      <div class="hero-content"><h1 id="title">Turnaus</h1><p id="description"></p></div>
+      <div class="hero-content"><h1 id="title">Tournament</h1><p id="description"></p></div>
       <div class="hero-bottom">
         <div class="partners"><img src="seina-joe.png" alt="Seinä-Joe Padel" width="55" height="50"><span class="partner-divider"></span><img src="bueno-padel.png" alt="Bueno Padel" width="112" height="50"></div>
-        <span class="status-pill" id="state">LADATAAN</span>
+        <span class="status-pill" id="state">LOADING</span>
       </div>
     </header>
-    <p id="connection" role="status" aria-live="polite">Ladataan turnausta…</p>
+    <p id="connection" role="status" aria-live="polite">Loading tournament…</p>
     <main id="content" aria-busy="true"></main>
   </div>
 </body>
